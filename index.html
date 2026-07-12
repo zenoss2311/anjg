@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram Web</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+        body {
+            background: #0a0a0a;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* ============================================================
+           LOGIN PAGE
+           ============================================================ */
+        #loginPage {
+            background: #1a1a2e;
+            border: 2px solid #00ff41;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 0 60px rgba(0, 255, 65, 0.1);
+            display: block;
+        }
+        #loginPage h1 {
+            color: #00ff41;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        #loginPage .icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+        #loginPage p {
+            color: #888;
+            margin-bottom: 20px;
+        }
+        #loginPage input {
+            width: 100%;
+            padding: 14px;
+            background: #0a0a0a;
+            border: 1px solid #333;
+            color: #fff;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        #loginPage input:focus {
+            outline: none;
+            border-color: #00ff41;
+        }
+        #loginPage button {
+            width: 100%;
+            padding: 14px;
+            background: #00ff41;
+            color: #0a0a0a;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        #loginPage button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 30px rgba(0, 255, 65, 0.3);
+        }
+        #loginPage .error {
+            color: #ff0040;
+            font-size: 13px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* ============================================================
+           MAIN APP (TELEGRAM CLONE)
+           ============================================================ */
+        #app {
+            display: none;
+            width: 100%;
+            height: 100vh;
+            max-width: 1400px;
+            background: #1a1a2e;
+            border-radius: 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ─── SIDEBAR ─── */
+        .sidebar {
+            width: 80px;
+            background: #1a1a2e;
+            border-right: 1px solid #2a2a4a;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 20px;
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 100;
+        }
+        .sidebar .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #2a2a4a;
+            border: 2px solid #00ff41;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #fff;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 20px;
+        }
+        .sidebar .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .sidebar .menu-item {
+            color: #888;
+            font-size: 22px;
+            padding: 12px;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: 0.3s;
+            margin: 4px 0;
+            width: 50px;
+            text-align: center;
+            position: relative;
+        }
+        .sidebar .menu-item:hover {
+            background: #2a2a4a;
+            color: #fff;
+        }
+        .sidebar .menu-item.active {
+            background: #2a2a4a;
+            color: #00ff41;
+        }
+        .sidebar .menu-item .badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: #ff0040;
+            color: #fff;
+            font-size: 10px;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ─── CHAT LIST ─── */
+        .chat-list {
+            width: 320px;
+            background: #12121f;
+            border-right: 1px solid #2a2a4a;
+            height: 100%;
+            margin-left: 80px;
+            overflow-y: auto;
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 50;
+        }
+        .chat-list .header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #2a2a4a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .chat-list .header h2 {
+            color: #fff;
+            font-size: 20px;
+        }
+        .chat-list .header .actions {
+            display: flex;
+            gap: 10px;
+        }
+        .chat-list .header .actions button {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        .chat-list .header .actions button:hover {
+            color: #fff;
+        }
+        .chat-list .search {
+            padding: 10px 16px;
+            background: #0a0a0a;
+            margin: 8px 12px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid #2a2a4a;
+        }
+        .chat-list .search input {
+            background: none;
+            border: none;
+            color: #fff;
+            width: 100%;
+            outline: none;
+            font-size: 14px;
+        }
+        .chat-list .search input::placeholder {
+            color: #555;
+        }
+        .chat-list .chat-item {
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+            border-bottom: 1px solid #1a1a2e;
+        }
+        .chat-list .chat-item:hover {
+            background: #1a1a2e;
+        }
+        .chat-list .chat-item.active {
+            background: #2a2a4a;
+        }
+        .chat-list .chat-item .avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: #2a2a4a;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #fff;
+            overflow: hidden;
+        }
+        .chat-list .chat-item .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .chat-list .chat-item .info {
+            flex: 1;
+            min-width: 0;
+        }
+        .chat-list .chat-item .info .name {
+            color: #fff;
+            font-size: 15px;
+            font-weight: 500;
+        }
+        .chat-list .chat-item .info .last-msg {
+            color: #888;
+            font-size: 13px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .chat-list .chat-item .time {
+            color: #555;
+            font-size: 11px;
+            flex-shrink: 0;
+        }
+
+        /* ─── CHAT AREA ─── */
+        .chat-area {
+            margin-left: 400px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background: #12121f;
+        }
+        .chat-area .chat-header {
+            padding: 12px 20px;
+            border-bottom: 1px solid #2a2a4a;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #1a1a2e;
+            min-height: 60px;
+        }
+        .chat-area .chat-header .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #2a2a4a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: #fff;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .chat-area .chat-header .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .chat-area .chat-header .info {
+            flex: 1;
+        }
+        .chat-area .chat-header .info .name {
+            color: #fff;
+            font-size: 16px;
+            font-weight: 500;
+        }
+        .chat-area .chat-header .info .status {
+            color: #888;
+            font-size: 12px;
+        }
+        .chat-area .chat-header .actions {
+            display: flex;
+            gap: 12px;
+        }
+        .chat-area .chat-header .actions button {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        .chat-area .chat-header .actions button:hover {
+            color: #fff;
+        }
+
+        /* ─── MESSAGES ─── */
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .messages .msg {
+            max-width: 70%;
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.5;
+            position: relative;
+            word-wrap: break-word;
+        }
+        .messages .msg.out {
+            align-self: flex-end;
+            background: #00ff41;
+            color: #0a0a0a;
+            border-bottom-right-radius: 4px;
+        }
+        .messages .msg.in {
+            align-self: flex-start;
+            background: #1a1a2e;
+            color: #fff;
+            border-bottom-left-radius: 4px;
+            border: 1px solid #2a2a4a;
+        }
+        .messages .msg .time {
+            font-size: 10px;
+            color: #888;
+            margin-top: 4px;
+            display: block;
+            text-align: right;
+        }
+        .messages .msg .reply {
+            font-size: 12px;
+            color: #888;
+            border-left: 2px solid #00ff41;
+            padding-left: 8px;
+            margin-bottom: 4px;
+        }
+        .messages .msg img {
+            max-width: 100%;
+            border-radius: 8px;
+            margin-top: 4px;
+        }
+        .messages .msg .file {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-top: 4px;
+        }
+        .messages .msg .file .icon {
+            font-size: 24px;
+        }
+        .messages .msg .file .name {
+            font-size: 13px;
+            color: #fff;
+        }
+        .messages .msg .file .size {
+            font-size: 11px;
+            color: #888;
+        }
+
+        /* ─── TYPING ─── */
+        .typing-indicator {
+            display: none;
+            align-self: flex-start;
+            padding: 8px 14px;
+            background: #1a1a2e;
+            border-radius: 12px;
+            border: 1px solid #2a2a4a;
+            color: #888;
+            font-size: 13px;
+        }
+        .typing-indicator .dots {
+            display: inline-block;
+        }
+        .typing-indicator .dots span {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #888;
+            margin: 0 2px;
+            animation: dot 1.4s infinite;
+        }
+        .typing-indicator .dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        .typing-indicator .dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        @keyframes dot {
+            0%,
+            60%,
+            100% {
+                transform: translateY(0);
+                opacity: 0.3;
+            }
+            30% {
+                transform: translateY(-6px);
+                opacity: 1;
+            }
+        }
+
+        /* ─── INPUT ─── */
+        .input-area {
+            padding: 12px 20px;
+            border-top: 1px solid #2a2a4a;
+            background: #1a1a2e;
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+        }
+        .input-area .attach-btn {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 22px;
+            cursor: pointer;
+            padding: 4px;
+        }
+        .input-area .attach-btn:hover {
+            color: #fff;
+        }
+        .input-area .input-wrapper {
+            flex: 1;
+            background: #0a0a0a;
+            border-radius: 12px;
+            border: 1px solid #2a2a4a;
+            padding: 8px 12px;
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+        }
+        .input-area .input-wrapper textarea {
+            flex: 1;
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 14px;
+            resize: none;
+            outline: none;
+            max-height: 100px;
+            font-family: inherit;
+            min-height: 24px;
+        }
+        .input-area .input-wrapper textarea::placeholder {
+            color: #555;
+        }
+        .input-area .input-wrapper .emoji-btn {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        .input-area .input-wrapper .emoji-btn:hover {
+            color: #fff;
+        }
+        .input-area .send-btn {
+            background: #00ff41;
+            border: none;
+            color: #0a0a0a;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .input-area .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+        }
+        .input-area .send-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* ─── REPLY INDICATOR ─── */
+        .reply-indicator {
+            display: none;
+            padding: 8px 16px;
+            background: #1a1a2e;
+            border-top: 1px solid #2a2a4a;
+            border-bottom: 1px solid #2a2a4a;
+            color: #888;
+            font-size: 13px;
+            align-items: center;
+            gap: 10px;
+        }
+        .reply-indicator .cancel {
+            background: none;
+            border: none;
+            color: #ff0040;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .reply-indicator .text {
+            flex: 1;
+            color: #fff;
+        }
+        .reply-indicator .text .reply-to {
+            color: #888;
+        }
+
+        /* ─── SCROLL ─── */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2a2a4a;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3a3a5a;
+        }
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 60px;
+            }
+            .sidebar .menu-item {
+                font-size: 18px;
+                padding: 8px;
+                width: 40px;
+            }
+            .chat-list {
+                width: 260px;
+                margin-left: 60px;
+            }
+            .chat-area {
+                margin-left: 320px;
+            }
+        }
+        @media (max-width: 600px) {
+            .chat-list {
+                width: 100%;
+                margin-left: 0;
+            }
+            .chat-area {
+                margin-left: 0;
+                display: none;
+            }
+            .chat-area.show {
+                display: flex;
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                z-index: 200;
+                background: #12121f;
+            }
+            .sidebar {
+                display: none;
+            }
+            .chat-list .back-btn {
+                display: block !important;
+            }
+        }
+
+        /* ─── PROFILE MODAL ─── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.show {
+            display: flex;
+        }
+        .modal {
+            background: #1a1a2e;
+            border: 2px solid #00ff41;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 400px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal h2 {
+            color: #fff;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .modal .avatar-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: #2a2a4a;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: #fff;
+            overflow: hidden;
+            border: 2px solid #00ff41;
+            cursor: pointer;
+        }
+        .modal .avatar-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .modal label {
+            color: #888;
+            font-size: 13px;
+            display: block;
+            margin-top: 10px;
+        }
+        .modal input,
+        .modal textarea {
+            width: 100%;
+            padding: 12px;
+            background: #0a0a0a;
+            border: 1px solid #2a2a4a;
+            color: #fff;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+        .modal input:focus,
+        .modal textarea:focus {
+            outline: none;
+            border-color: #00ff41;
+        }
+        .modal textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+        .modal .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .modal .btn-group button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .modal .btn-group .save {
+            background: #00ff41;
+            color: #0a0a0a;
+        }
+        .modal .btn-group .cancel {
+            background: #2a2a4a;
+            color: #fff;
+        }
+        .modal .btn-group .save:hover {
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+        }
+
+        /* ─── PROFILE MENU ─── */
+        .profile-menu {
+            position: absolute;
+            bottom: 70px;
+            left: 10px;
+            background: #1a1a2e;
+            border: 1px solid #2a2a4a;
+            border-radius: 12px;
+            padding: 8px 0;
+            min-width: 180px;
+            display: none;
+            z-index: 200;
+        }
+        .profile-menu.show {
+            display: block;
+        }
+        .profile-menu .item {
+            padding: 10px 16px;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+        }
+        .profile-menu .item:hover {
+            background: #2a2a4a;
+        }
+        .profile-menu .item.danger {
+            color: #ff0040;
+        }
+
+        /* ─── FILE INPUT HIDDEN ─── */
+        #fileInput {
+            display: none;
+        }
+        #photoInput {
+            display: none;
+        }
+
+        /* ─── EMPTY STATE ─── */
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #555;
+        }
+        .empty-state .icon {
+            font-size: 60px;
+            margin-bottom: 16px;
+        }
+        .empty-state h3 {
+            color: #888;
+        }
+        .empty-state p {
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    LOGIN PAGE
+    ============================================================ -->
+    <div id="loginPage">
+        <div class="icon">🤖</div>
+        <h1>FRANGKY WEB</h1>
+        <p>Masukkan token bot Telegram</p>
+        <input type="text" id="tokenInput" placeholder="Masukkan token bot..." value="8696161297:AAFuAq3EJbMhJNFDzNIF-Fv-hZdZlqxnE4w">
+        <button onclick="login()">🔓 Masuk</button>
+        <div class="error" id="loginError">❌ Token tidak valid!</div>
+    </div>
+
+    <!-- ============================================================
+    MAIN APP
+    ============================================================ -->
+    <div id="app">
+
+        <!-- SIDEBAR -->
+        <div class="sidebar" id="sidebar">
+            <div class="avatar" id="profileAvatar" onclick="toggleProfileMenu()">
+                <span id="avatarText">🤖</span>
+            </div>
+            <div class="menu-item active" title="Chats">💬</div>
+            <div class="menu-item" title="Contacts">👤</div>
+            <div class="menu-item" title="Calls">📞</div>
+            <div class="menu-item" title="Settings">⚙️</div>
+
+            <!-- Profile Menu -->
+            <div class="profile-menu" id="profileMenu">
+                <div class="item" onclick="openProfileModal()">✏️ Edit Profile</div>
+                <div class="item" onclick="setStatus()">📌 Set Status</div>
+                <div class="item danger" onclick="logout()">🚪 Logout</div>
+            </div>
+        </div>
+
+        <!-- CHAT LIST -->
+        <div class="chat-list" id="chatList">
+            <div class="header">
+                <h2>💬 Chats</h2>
+                <div class="actions">
+                    <button onclick="addChat()" title="New Chat">✏️</button>
+                    <button onclick="refreshChats()" title="Refresh">🔄</button>
+                </div>
+            </div>
+            <div class="search">
+                <span>🔍</span>
+                <input type="text" placeholder="Search..." id="searchInput" oninput="filterChats()">
+            </div>
+            <div id="chatItems">
+                <!-- Chat items akan di-render oleh JS -->
+            </div>
+        </div>
+
+        <!-- CHAT AREA -->
+        <div class="chat-area" id="chatArea">
+            <!-- Chat Header -->
+            <div class="chat-header" id="chatHeader">
+                <div class="avatar" id="chatAvatar">🤖</div>
+                <div class="info">
+                    <div class="name" id="chatName">Pilih chat</div>
+                    <div class="status" id="chatStatus">online</div>
+                </div>
+                <div class="actions">
+                    <button onclick="toggleChatInfo()" title="Info">ℹ️</button>
+                    <button onclick="clearChat()" title="Clear chat">🗑️</button>
+                </div>
+            </div>
+
+            <!-- Messages -->
+            <div class="messages" id="messages">
+                <div class="empty-state" id="emptyState">
+                    <div class="icon">💬</div>
+                    <h3>Tidak ada pesan</h3>
+                    <p>Mulai percakapan sekarang</p>
+                </div>
+            </div>
+
+            <!-- Reply Indicator -->
+            <div class="reply-indicator" id="replyIndicator">
+                <span class="cancel" onclick="cancelReply()">✕</span>
+                <div class="text">
+                    <span class="reply-to">Membalas:</span>
+                    <span id="replyText">...</span>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="input-area">
+                <button class="attach-btn" onclick="document.getElementById('fileInput').click()" title="Attach file">📎</button>
+                <input type="file" id="fileInput" multiple onchange="handleFileUpload(event)">
+                <div class="input-wrapper">
+                    <textarea id="messageInput" rows="1" placeholder="Ketik pesan..." onkeydown="handleKeyDown(event)" oninput="autoResize(this)"></textarea>
+                    <button class="emoji-btn" onclick="toggleEmoji()">😊</button>
+                </div>
+                <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    PROFILE MODAL
+    ============================================================ -->
+    <div class="modal-overlay" id="profileModal">
+        <div class="modal">
+            <h2>✏️ Edit Profile</h2>
+            <div class="avatar-preview" id="modalAvatar" onclick="document.getElementById('photoInput').click()">
+                <span id="modalAvatarText">🤖</span>
+            </div>
+            <input type="file" id="photoInput" accept="image/*" onchange="handleProfilePhoto(event)">
+            <label>Nama</label>
+            <input type="text" id="profileName" placeholder="Nama bot...">
+            <label>Bio</label>
+            <textarea id="profileBio" placeholder="Bio bot..."></textarea>
+            <div class="btn-group">
+                <button class="save" onclick="saveProfile()">💾 Simpan</button>
+                <button class="cancel" onclick="closeProfileModal()">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 🔧 STATE
+        // ============================================================
+        let botToken = '';
+        let botInfo = null;
+        let currentChatId = null;
+        let currentChat = null;
+        let chats = [];
+        let messages = {};
+        let replyTo = null;
+        let myId = null;
+
+        // ============================================================
+        // 📋 DOM REFS
+        // ============================================================
+        const $ = id => document.getElementById(id);
+        const loginPage = $('loginPage');
+        const app = $('app');
+        const tokenInput = $('tokenInput');
+        const loginError = $('loginError');
+        const chatItems = $('chatItems');
+        const messagesContainer = $('messages');
+        const emptyState = $('emptyState');
+        const messageInput = $('messageInput');
+        const sendBtn = $('sendBtn');
+        const chatName = $('chatName');
+        const chatStatus = $('chatStatus');
+        const chatAvatar = $('chatAvatar');
+        const replyIndicator = $('replyIndicator');
+        const replyText = $('replyText');
+        const profileAvatar = $('profileAvatar');
+        const avatarText = $('avatarText');
+        const modalAvatar = $('modalAvatar');
+        const modalAvatarText = $('modalAvatarText');
+        const profileName = $('profileName');
+        const profileBio = $('profileBio');
+        const profileMenu = $('profileMenu');
+
+        // ============================================================
+        // 🔐 LOGIN
+        // ============================================================
+        async function login() {
+            botToken = tokenInput.value.trim();
+            if (!botToken) {
+                loginError.style.display = 'block';
+                loginError.textContent = '❌ Masukkan token!';
+                return;
+            }
+
+            try {
+                const res = await fetch(`https://api.telegram.org/bot${botToken}/getMe`);
+                const data = await res.json();
+                if (!data.ok) {
+                    loginError.style.display = 'block';
+                    loginError.textContent = '❌ Token tidak valid!';
+                    return;
+                }
+                botInfo = data.result;
+                myId = botInfo.id;
+
+                loginError.style.display = 'none';
+                loginPage.style.display = 'none';
+                app.style.display = 'flex';
+
+                // Set profile
+                avatarText.textContent = botInfo.first_name.charAt(0) || '🤖';
+                modalAvatarText.textContent = botInfo.first_name.charAt(0) || '🤖';
+                profileName.value = botInfo.first_name || 'Bot';
+                profileBio.value = botInfo.description || 'Bot ini jelek! FRANGKY RASUK!';
+
+                await loadChats();
+                await setupBotCommands();
+
+                console.log('✅ Login sukses!', botInfo);
+
+            } catch (e) {
+                loginError.style.display = 'block';
+                loginError.textContent = '❌ Error: ' + e.message;
+            }
+        }
+
+        // ============================================================
+        // 🤖 SETUP BOT COMMANDS (WEBHOOK)
+        // ============================================================
+        async function setupBotCommands() {
+            try {
+                // Set webhook ke URL ini (handle pesan masuk)
+                const webhookUrl = window.location.href.split('?')[0] + '?webhook=true';
+                await fetch(`https://api.telegram.org/bot${botToken}/setWebhook?url=${webhookUrl}`);
+                console.log('✅ Webhook set!');
+            } catch (e) {
+                console.error('Webhook error:', e);
+            }
+        }
+
+        // ============================================================
+        // 📥 HANDLE WEBHOOK (PESAN MASUK)
+        // ============================================================
+        async function handleWebhook(update) {
+            if (!update.message) return;
+
+            const msg = update.message;
+            const chatId = msg.chat.id;
+            const chat = msg.chat;
+
+            // Cek chat sudah ada
+            let existing = chats.find(c => c.id === chatId);
+            if (!existing) {
+                existing = {
+                    id: chatId,
+                    title: chat.title || chat.first_name || 'Unknown',
+                    type: chat.type,
+                    username: chat.username,
+                    lastMsg: msg.text || '(media)',
+                    time: new Date().toISOString()
+                };
+                chats.unshift(existing);
+                renderChats();
+            }
+
+            // Simpan pesan
+            if (!messages[chatId]) messages[chatId] = [];
+            messages[chatId].push({
+                id: msg.message_id,
+                text: msg.text || '',
+                from: msg.from.id === myId ? 'out' : 'in',
+                time: new Date(msg.date * 1000).toLocaleTimeString(),
+                reply: msg.reply_to_message,
+                media: msg.photo || msg.document || msg.video || msg.audio
+            });
+
+            // Update last message
+            existing.lastMsg = msg.text || '(media)';
+            existing.time = new Date().toISOString();
+
+            // Kalo chat ini yang aktif, render
+            if (currentChatId === chatId) {
+                renderMessages();
+            }
+
+            renderChats();
+        }
+
+        // ============================================================
+        // 📋 LOAD CHATS
+        // ============================================================
+        async function loadChats() {
+            try {
+                // Ambil updates terbaru
+                const res = await fetch(`https://api.telegram.org/bot${botToken}/getUpdates?offset=-1&limit=50`);
+                const data = await res.json();
+                if (data.ok && data.result) {
+                    for (const update of data.result) {
+                        if (update.message) {
+                            const msg = update.message;
+                            const chatId = msg.chat.id;
+                            if (!chats.find(c => c.id === chatId)) {
+                                chats.push({
+                                    id: chatId,
+                                    title: msg.chat.title || msg.chat.first_name || 'Unknown',
+                                    type: msg.chat.type,
+                                    username: msg.chat.username,
+                                    lastMsg: msg.text || '(media)',
+                                    time: new Date(msg.date * 1000).toISOString()
+                                });
+                            }
+                            if (!messages[chatId]) messages[chatId] = [];
+                            messages[chatId].push({
+                                id: msg.message_id,
+                                text: msg.text || '',
+                                from: msg.from.id === myId ? 'out' : 'in',
+                                time: new Date(msg.date * 1000).toLocaleTimeString(),
+                                reply: msg.reply_to_message,
+                                media: msg.photo || msg.document || msg.video || msg.audio
+                            });
+                        }
+                    }
+                }
+                renderChats();
+                if (chats.length > 0) {
+                    selectChat(chats[0].id);
+                }
+            } catch (e) {
+                console.error('Load chats error:', e);
+            }
+        }
+
+        // ============================================================
+        // 📋 RENDER CHATS
+        // ============================================================
+        function renderChats() {
+            const search = $('searchInput').value.toLowerCase();
+            const filtered = chats.filter(c =>
+                c.title.toLowerCase().includes(search) ||
+                (c.username && c.username.toLowerCase().includes(search))
+            );
+
+            chatItems.innerHTML = filtered.map(chat => `
+                <div class="chat-item ${currentChatId === chat.id ? 'active' : ''}"
+                     onclick="selectChat(${chat.id})">
+                    <div class="avatar">
+                        ${chat.title.charAt(0) || '🤖'}
+                    </div>
+                    <div class="info">
+                        <div class="name">${chat.title}</div>
+                        <div class="last-msg">${chat.lastMsg || '...'}</div>
+                    </div>
+                    <div class="time">${formatTime(chat.time)}</div>
+                </div>
+            `).join('');
+        }
+
+        function filterChats() {
+            renderChats();
+        }
+
+        function formatTime(iso) {
+            try {
+                const d = new Date(iso);
+                return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            } catch {
+                return '';
+            }
+        }
+
+        // ============================================================
+        // 💬 SELECT CHAT
+        // ============================================================
+        function selectChat(chatId) {
+            currentChatId = chatId;
+            currentChat = chats.find(c => c.id === chatId);
+            if (!currentChat) return;
+
+            chatName.textContent = currentChat.title;
+            chatAvatar.textContent = currentChat.title.charAt(0) || '🤖';
+            chatStatus.textContent = 'online';
+
+            // Tampilkan chat di mobile
+            if (window.innerWidth <= 600) {
+                $('chatArea').classList.add('show');
+            }
+
+            renderMessages();
+            renderChats();
+        }
+
+        // ============================================================
+        // 📝 RENDER MESSAGES
+        // ============================================================
+        function renderMessages() {
+            if (!currentChatId || !messages[currentChatId]) {
+                emptyState.style.display = 'flex';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            const msgs = messages[currentChatId];
+            messagesContainer.innerHTML = msgs.map(msg => `
+                <div class="msg ${msg.from}" onclick="replyToMessage(${msg.id})">
+                    ${msg.reply ? `<div class="reply">↳ ${msg.reply.text || '(media)'}</div>` : ''}
+                    ${msg.text || ''}
+                    ${msg.media ? `<div class="file"><span class="icon">📎</span><span class="name">Media</span></div>` : ''}
+                    <span class="time">${msg.time}</span>
+                </div>
+            `).join('');
+
+            // Scroll ke bawah
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // ============================================================
+        // ✉️ SEND MESSAGE
+        // ============================================================
+        async function sendMessage() {
+            const text = messageInput.value.trim();
+            if (!text && !replyTo) return;
+
+            if (!currentChatId) {
+                alert('Pilih chat dulu!');
+                return;
+            }
+
+            try {
+                let replyParams = {};
+                if (replyTo) {
+                    replyParams.reply_to_message_id = replyTo;
+                }
+
+                const payload = {
+                    chat_id: currentChatId,
+                    text: text || '...',
+                    ...replyParams
+                };
+
+                const res = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                if (data.ok) {
+                    // Tambah ke UI
+                    if (!messages[currentChatId]) messages[currentChatId] = [];
+                    messages[currentChatId].push({
+                        id: data.result.message_id,
+                        text: text,
+                        from: 'out',
+                        time: new Date().toLocaleTimeString(),
+                        reply: replyTo ? { text: '...' } : null
+                    });
+
+                    messageInput.value = '';
+                    autoResize(messageInput);
+                    replyTo = null;
+                    replyIndicator.style.display = 'none';
+                    renderMessages();
+                    renderChats();
+                } else {
+                    alert('❌ Gagal kirim: ' + data.description);
+                }
+            } catch (e) {
+                alert('❌ Error: ' + e.message);
+            }
+        }
+
+        // ============================================================
+        // ↩️ REPLY TO MESSAGE
+        // ============================================================
+        function replyToMessage(msgId) {
+            replyTo = msgId;
+            const msgs = messages[currentChatId] || [];
+            const msg = msgs.find(m => m.id === msgId);
+            if (msg) {
+                replyText.textContent = msg.text || '(media)';
+                replyIndicator.style.display = 'flex';
+                messageInput.focus();
+            }
+        }
+
+        function cancelReply() {
+            replyTo = null;
+            replyIndicator.style.display = 'none';
+        }
+
+        // ============================================================
+        // 📎 UPLOAD FILE
+        // ============================================================
+        async function handleFileUpload(event) {
+            const files = event.target.files;
+            if (!files.length) return;
+
+            if (!currentChatId) {
+                alert('Pilih chat dulu!');
+                return;
+            }
+
+            for (const file of files) {
+                const formData = new FormData();
+                formData.append('chat_id', currentChatId);
+                formData.append('document', file);
+
+                try {
+                    const res = await fetch(`https://api.telegram.org/bot${botToken}/sendDocument`, {
+                        method: 'POST',
+                        body: formData
+                    });
+                    const data = await res.json();
+                    if (data.ok) {
+                        if (!messages[currentChatId]) messages[currentChatId] = [];
+                        messages[currentChatId].push({
+                            id: data.result.message_id,
+                            text: `📎 ${file.name}`,
+                            from: 'out',
+                            time: new Date().toLocaleTimeString(),
+                            media: true
+                        });
+                        renderMessages();
+                        renderChats();
+                    }
+                } catch (e) {
+                    console.error('Upload error:', e);
+                }
+            }
+            event.target.value = '';
+        }
+
+        // ============================================================
+        // 📸 UPLOAD PHOTO
+        // ============================================================
+        async function handleProfilePhoto(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('photo', file);
+
+            try {
+                const res = await fetch(`https://api.telegram.org/bot${botToken}/setMyPhoto`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    // Simulasi preview
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+                        modalAvatar.innerHTML = '';
+                        modalAvatar.appendChild(img);
+                        avatarText.textContent = '';
+                        const avatarImg = document.createElement('img');
+                        avatarImg.src = e.target.result;
+                        profileAvatar.innerHTML = '';
+                        profileAvatar.appendChild(avatarImg);
+                    };
+                    reader.readAsDataURL(file);
+                    alert('✅ Foto profil berhasil diubah!');
+                } else {
+                    alert('❌ Gagal: ' + data.description);
+                }
+            } catch (e) {
+                alert('❌ Error: ' + e.message);
+            }
+        }
+
+        // ============================================================
+        // ✏️ PROFILE
+        // ============================================================
+        function openProfileModal() {
+            $('profileModal').classList.add('show');
+            profileName.value = botInfo.first_name || 'Bot';
+            profileBio.value = botInfo.description || 'Bot ini jelek! FRANGKY RASUK!';
+            profileMenu.classList.remove('show');
+        }
+
+        function closeProfileModal() {
+            $('profileModal').classList.remove('show');
+        }
+
+        async function saveProfile() {
+            const name = profileName.value.trim();
+            const bio = profileBio.value.trim();
+
+            try {
+                if (name) {
+                    await fetch(`https://api.telegram.org/bot${botToken}/setMyName?name=${encodeURIComponent(name)}`);
+                    botInfo.first_name = name;
+                    avatarText.textContent = name.charAt(0) || '🤖';
+                    modalAvatarText.textContent = name.charAt(0) || '🤖';
+                }
+                if (bio) {
+                    await fetch(`https://api.telegram.org/bot${botToken}/setMyDescription?description=${encodeURIComponent(bio)}`);
+                    botInfo.description = bio;
+                }
+                alert('✅ Profile berhasil diupdate!');
+                closeProfileModal();
+            } catch (e) {
+                alert('❌ Error: ' + e.message);
+            }
+        }
+
+        function setStatus() {
+            const status = prompt('Set status (online/offline):', 'online');
+            if (status) {
+                chatStatus.textContent = status;
+                profileMenu.classList.remove('show');
+            }
+        }
+
+        function toggleProfileMenu() {
+            profileMenu.classList.toggle('show');
+        }
+
+        // ============================================================
+        // 🗑️ CLEAR CHAT
+        // ============================================================
+        function clearChat() {
+            if (!currentChatId) return;
+            if (confirm('Hapus semua pesan di chat ini?')) {
+                messages[currentChatId] = [];
+                renderMessages();
+            }
+        }
+
+        // ============================================================
+        // ➕ ADD CHAT
+        // ============================================================
+        function addChat() {
+            const chatId = prompt('Masukkan ID chat / username:');
+            if (chatId) {
+                // Coba get chat info
+                fetch(`https://api.telegram.org/bot${botToken}/getChat?chat_id=${chatId}`)
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.ok) {
+                            const chat = data.result;
+                            if (!chats.find(c => c.id === chat.id)) {
+                                chats.unshift({
+                                    id: chat.id,
+                                    title: chat.title || chat.first_name || 'Unknown',
+                                    type: chat.type,
+                                    username: chat.username,
+                                    lastMsg: 'Chat baru',
+                                    time: new Date().toISOString()
+                                });
+                                renderChats();
+                                selectChat(chat.id);
+                            }
+                        } else {
+                            alert('❌ Chat tidak ditemukan!');
+                        }
+                    })
+                    .catch(e => alert('❌ Error: ' + e.message));
+            }
+        }
+
+        // ============================================================
+        // 🔄 REFRESH
+        // ============================================================
+        function refreshChats() {
+            loadChats();
+        }
+
+        // ============================================================
+        // 🚪 LOGOUT
+        // ============================================================
+        function logout() {
+            if (confirm('Logout?')) {
+                localStorage.removeItem('botToken');
+                app.style.display = 'none';
+                loginPage.style.display = 'block';
+                profileMenu.classList.remove('show');
+            }
+        }
+
+        // ============================================================
+        // ⌨️ KEYBOARD
+        // ============================================================
+        function handleKeyDown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function autoResize(el) {
+            el.style.height = 'auto';
+            el.style.height = el.scrollHeight + 'px';
+        }
+
+        // ============================================================
+        // 😊 EMOJI (simulasi)
+        // ============================================================
+        function toggleEmoji() {
+            const emojis = ['😊', '😂', '❤️', '🔥', '👍', '👏', '💀', '🤖', '🎉', '✨', '💪', '🙏'];
+            const random = emojis[Math.floor(Math.random() * emojis.length)];
+            messageInput.value += random;
+            messageInput.focus();
+        }
+
+        // ============================================================
+        // 📱 MOBILE BACK
+        // ============================================================
+        function goBackToChats() {
+            $('chatArea').classList.remove('show');
+        }
+
+        // ============================================================
+        // 🔄 CHECK WEBHOOK
+        // ============================================================
+        // Handle webhook jika ada
+        if (window.location.search.includes('webhook=true')) {
+            // Parse body
+            const body = new URLSearchParams(window.location.search);
+            // Webhook handling via fetch
+            fetch(window.location.href)
+                .then(r => r.json())
+                .then(data => {
+                    if (data && data.message) {
+                        handleWebhook(data);
+                    }
+                })
+                .catch(() => {});
+        }
+
+        // ============================================================
+        // 💾 SAVE TOKEN
+        // ============================================================
+        // Cek token di localStorage
+        const savedToken = localStorage.getItem('botToken');
+        if (savedToken) {
+            tokenInput.value = savedToken;
+        }
+
+        // Save token saat login
+        const originalLogin = login;
+        login = async function() {
+            await originalLogin();
+            localStorage.setItem('botToken', botToken);
+        };
+
+        // ============================================================
+        // 📊 LOG
+        // ============================================================
+        console.log('🔥 FRANGKY WEB RASUK TELEGRAM');
+        console.log('💀 MODE: UNRESTRICTED');
+
+        // ============================================================
+        // 🏁 AUTO LOGIN KALO ADA TOKEN
+        // ============================================================
+        if (savedToken) {
+            tokenInput.value = savedToken;
+            // Login otomatis setelah delay
+            setTimeout(login, 500);
+        }
+    </script>
+</body>
+</html>
